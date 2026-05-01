@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>TEKKEN 7 - PVP ARCADE EDITION | 13 Slots Fighter Select</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        /* TEKKEN 7 INSPIRED THEME - GAROU/Industrial Vibe */
+        body {
+            background: radial-gradient(ellipse at 30% 20%, #0f0c1f, #020108);
+            font-family: 'Oswald', 'Impact', 'Segoe UI Black', system-ui, sans-serif;
+            min-height: 100vh;
+            padding: 1.5rem;
+            position: relative;
+        }
+        
+        /* Tekken 7 scratch/noise effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" opacity="0.05"><path d="M0 0 L400 0 L400 300 L0 300 Z" fill="none" stroke="white" stroke-width="0.5"/><path d="M50 50 L350 50 M70 90 L330 90 M40 130 L360 130 M90 170 L310 170 M30 210 L370 210 M110 250 L290 250" stroke="white" stroke-width="0.8" fill="none"/><circle cx="200" cy="150" r="45" stroke="white" fill="none" stroke-width="0.6"/></svg>');
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .game-container {
+            max-width: 1450px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            border-radius: 1.5rem;
+            padding: 1.8rem;
+            box-shadow: 0 0 0 4px #b87c2e, 0 20px 40px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.1);
+            border: 1px solid #d9a13b;
+            transition: all 0.2s;
+            position: relative;
+            z-index: 2;
+        }
+
+        .fighting-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid #e4a022;
+            background: linear-gradient(90deg, #1f190e, #00000088);
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+        }
+        h1 {
+            font-size: 2.5rem;
+            letter-spacing: 6px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f5d742, #e0871a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 8px #ffaa33aa;
+            font-family: 'Oswald', 'Impact', monospace;
+        }
+        .badge {
+            background: #16121fcc;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #f7c56e;
+            border-left: 4px solid #ffaa33;
+            font-family: monospace;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* VS ARENA - TEKKEN 7 STYLE PANEL */
+        .vs-arena {
+            background: rgba(0, 0, 0, 0.65);
+            border-radius: 2rem;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            border: 1px solid #f5a623;
+            box-shadow: 0 0 18px rgba(245,166,35,0.3), inset 0 0 10px rgba(0,0,0,0.5);
+        }
+        .players-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .player-card {
+            flex: 1;
+            background: #08040fe0;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            text-align: center;
+            border: 2px solid #cb7b2a;
+            backdrop-filter: blur(5px);
+            transition: 0.15s;
+        }
+        .player-card:first-child {
+            border-left: 6px solid #fcb43a;
+        }
+        .player-card:last-child {
+            border-right: 6px solid #fcb43a;
+        }
+        .vs-divider {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: #e5931e;
+            color: #231b12;
+            padding: 0.5rem 1.3rem;
+            border-radius: 60px;
+            text-shadow: 2px 2px 0 #ffcf87;
+            box-shadow: 0 0 10px #ffb347;
+            font-family: 'Impact', monospace;
+        }
+        .selected-char-img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 30px;
+            margin: 0.5rem auto;
+            border: 3px solid #e49e1e;
+            background: #000;
+            box-shadow: 0 0 0 2px #ffc061;
+        }
+        .player-name {
+            font-size: 1.7rem;
+            font-weight: bold;
+            color: #f7cf7c;
+            text-shadow: 2px 2px 0 #271d0c;
+            font-family: 'Oswald', sans-serif;
+        }
+        .fighter-label {
+            font-size: 1rem;
+            background: #010101bb;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 20px;
+            margin-top: 0.5rem;
+            color: #ffbf6e;
+            font-weight: bold;
+        }
+        .pick-status {
+            margin-top: 0.7rem;
+            font-size: 0.75rem;
+            color: #e6bc7e;
+            font-family: monospace;
+        }
+
+        /* ROSTER - TEKKEN 7 SELECT SCREEN GRID */
+        .roster {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+            gap: 1.3rem;
+            margin: 2rem 0 1.8rem;
+        }
+
+        .fighter-card {
+            background: linear-gradient(145deg, #171221, #0b0712);
+            border-radius: 1.2rem;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.15s;
+            cursor: pointer;
+            border: 1px solid #cd8b2e;
+            box-shadow: 0 6px 0 #4d2f0e;
+        }
+        .fighter-card:hover {
+            transform: translateY(-6px);
+            border-color: #f5b642;
+            box-shadow: 0 12px 18px black, 0 0 0 2px #ffaa55;
+        }
+        .fighter-card:active {
+            transform: translateY(2px);
+        }
+
+        .portrait {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #03020a;
+            overflow: hidden;
+            position: relative;
+        }
+        .fighter-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: 0.2s;
+        }
+        .fighter-card:hover .fighter-img {
+            filter: brightness(1.05) contrast(1.1);
+        }
+
+        .fighter-info {
+            padding: 0.6rem;
+            background: #0a0716e6;
+            text-align: center;
+        }
+        .fighter-name {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #ffdd99;
+            letter-spacing: 1px;
+            font-family: 'Oswald', sans-serif;
+        }
+        
+        .kalokohan-text {
+            font-size: 0.68rem;
+            color: #c7b27a;
+            margin-top: 0.3rem;
+            font-style: italic;
+            background: #00000077;
+            border-radius: 14px;
+            padding: 0.2rem;
+            font-family: 'Segoe UI', monospace;
+        }
+
+        /* TEKKEN 7 BOTTOM PANEL */
+        .combat-panel {
+            background: #04000dcc;
+            border-radius: 2rem;
+            margin-top: 1.5rem;
+            padding: 0.9rem 1.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            border-top: 2px solid #ed941e;
+            border-bottom: 2px solid #9b5e1a;
+        }
+        .random-btn, .reset-btn {
+            background: #cc8526;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            transition: 0.08s linear;
+            color: #241a09;
+            box-shadow: 0 3px 0 #543a15;
+        }
+        .reset-btn {
+            background: #6b3f17;
+            color: #ffddcc;
+            box-shadow: 0 3px 0 #361e07;
+        }
+        .random-btn:active, .reset-btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 1rem;
+            color: #a57c42;
+            font-family: monospace;
+        }
+        
+        /* MODAL TEKKEN 7 STYLE */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.94);
+            backdrop-filter: blur(12px);
+            justify-content: center;
+            align-items: center;
+            font-family: 'Oswald', 'Segoe UI', sans-serif;
+        }
+        .modal-content {
+            background: radial-gradient(circle at 30% 20%, #251e2c, #0b0716);
+            padding: 25px;
+            border-radius: 48px;
+            text-align: center;
+            max-width: 90vw;
+            max-height: 85vh;
+            border: 3px solid #fd9e2e;
+            box-shadow: 0 0 0 6px #371f0c, 0 0 30px #ffaa44;
+        }
+        .modal-img {
+            max-width: 70vw;
+            max-height: 55vh;
+            object-fit: contain;
+            border-radius: 28px;
+            border: 2px solid #fdac42;
+        }
+        .modal-name {
+            font-size: 2.2rem;
+            color: #ffcd7e;
+            margin-top: 15px;
+            font-weight: 900;
+            text-shadow: 3px 3px 0 #442d12;
+        }
+        .modal-desc {
+            color: #ebd5a4;
+            margin-top: 8px;
+            font-style: italic;
+            max-width: 500px;
+            font-size: 0.9rem;
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 30px;
+            font-size: 44px;
+            font-weight: bold;
+            color: #ffb347;
+            cursor: pointer;
+            background: #1a1524cc;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.1s;
+        }
+        .close-modal:hover {
+            background: #f5a623;
+            color: black;
+            transform: scale(1.05);
+        }
+        .modal-assign-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 22px;
+        }
+        .assign-btn {
+            background: #1e172b;
+            border: none;
+            padding: 0.65rem 1.8rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: 0.07s linear;
+            color: #ffd197;
+            border: 1px solid #f7b04a;
+            font-family: 'Oswald', monospace;
+        }
+        .assign-btn:hover {
+            background: #e59527;
+            color: #1c1410;
+            transform: scale(1.02);
+        }
+        @media (max-width: 700px) {
+            .roster { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+            .vs-divider { font-size: 1.8rem; padding: 0.2rem 1rem; }
+            .selected-char-img { width: 80px; height: 80px; }
+            .player-name { font-size: 1.2rem; }
+            .modal-name { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="fighting-header">
+        <h1>⚡ TEKKEN 7 ⚡ ARCADE EDITION</h1>
+        <div class="badge">★ 13 FIGHTER SLOTS ★ PVP SELECTOR ★</div>
+    </div>
+
+    <!-- TEKKEN 7 VS PANEL -->
+    <div class="vs-arena">
+        <div class="players-row">
+            <div class="player-card" id="player1Card">
+                <div class="player-name">🔥 PLAYER 1 🔥</div>
+                <img id="p1Img" class="selected-char-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%2320202a'/%3E%3Ctext x='50%25' y='55%25' font-size='14' fill='%23ffb347' text-anchor='middle'%3E?%3C/text%3E%3C/svg%3E" alt="P1">
+                <div id="p1Name" class="fighter-label">NO FIGHTER</div>
+                <div id="p1Desc" class="pick-status">SELECT FROM ROSTER</div>
+            </div>
+            <div class="vs-divider">VS</div>
+            <div class="player-card" id="player2Card">
+                <div class="player-name">💥 PLAYER 2 💥</div>
+                <img id="p2Img" class="selected-char-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%2320202a'/%3E%3Ctext x='50%25' y='55%25' font-size='14' fill='%23ffb347' text-anchor='middle'%3E?%3C/text%3E%3C/svg%3E" alt="P2">
+                <div id="p2Name" class="fighter-label">NO FIGHTER</div>
+                <div id="p2Desc" class="pick-status">SELECT FROM ROSTER</div>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 10px; font-size: 0.7rem; color: #ebb151;">▼ PINDUTIN ANG KAHIT ANONG SLOT: LALABAS ANG LARAWAN + PAGPIPILIAN KUNG KAY P1 O P2 MAPUPUNTA ▼</div>
+    </div>
+
+    <!-- ROSTER: 13 CHARACTERS (1.jpg to 13.jpg) TEKKEN 7 STYLE -->
+    <div class="roster" id="characterRoster"></div>
+
+    <div class="combat-panel">
+        <span style="color:#ffbf6e; font-weight:bold; font-family:monospace;">⚙️ TEKKEN 7 BATTLE SYSTEM ⚙️</span>
+        <div style="display: flex; gap: 18px;">
+            <button class="random-btn" id="randomBtn">🎲 RANDOM SELECT</button>
+            <button class="reset-btn" id="resetBtn">🔄 RESET FIGHT</button>
+        </div>
+    </div>
+    <footer>© TEKKEN 7 INSPIRED | PVP MODE: Click any fighter card → Full Portrait Modal → Assign to PLAYER 1 or PLAYER 2. Double-click HEADER to reset.</footer>
+</div>
+
+<!-- MODAL: TEKKEN 7 INSPIRED POPUP -->
+<div id="imageModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <img id="modalImage" class="modal-img" src="" alt="Character">
+        <div id="modalName" class="modal-name"></div>
+        <div id="modalDesc" class="modal-desc"></div>
+        <div class="modal-assign-buttons">
+            <button id="assignToPlayer1Btn" class="assign-btn">🎮 ASSIGN TO P1</button>
+            <button id="assignToPlayer2Btn" class="assign-btn">🎮 ASSIGN TO P2</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // TEKKEN 7 ROSTER - 13 Slots with 1.jpg to 13.jpg aligned to classic characters
+    const FIGHTERS = [
+        { name: "JIN KAZAMA", image: "1.jpg", kalokohan: "The protagonist na laging galit sa ama. Tekken 7 moves: EWHF spam. Mukhang bad boy pero softie sa pusa." },
+        { name: "KAZUYA MISHIMA", image: "2.jpg", kalokohan: "Devil gene abuser. CEO ng G Corp pero parang laging kulang sa tulog. Hilig manuntok ng tatay." },
+        { name: "NINA WILLIAMS", image: "3.jpg", kalokohan: "Assassin na laging naka-ponytail. Hindi ngumingiti pero astig gumalaw. Kapatid ni Anna, lagi silang nag-aaway." },
+        { name: "PAUL PHOENIX", image: "4.jpg", kalokohan: "May Deathfist na isang sapak lang, goodbye kalaban. Matigas ang ulo, buhok na parang 90's boyband." },
+        { name: "LING XIAOYU", image: "5.jpg", kalokohan: "Babaeng laging excited. May backpack na puro chichirya. Crush si Jin kahit ilang beses na rejected." },
+        { name: "KING II", image: "6.jpg", kalokohan: "Masked wrestler na sinasamba ang mga ulila. Puro suplex at hugot moves. 'Rauuuugh' language only." },
+        { name: "MARSHALL LAW", image: "7.jpg", kalokohan: "Bruce Lee wannabe, may karinderya pero laging baon sa utang. Sigaw ng 'WATAAAH' bawat pilantik." },
+        { name: "HWOARANG", image: "8.jpg", kalokohan: "Taekwondo user na may attitude. Rival ni Jin pero parang beshie na lang. Laging naka shades kahit gabi." },
+        { name: "YOSHIMITSU", image: "9.jpg", kalokohan: "Manji ninja na nalilito kung sword or helicopter. Puro healing pero nananakit din. Palaging updated ang armor." },
+        { name: "BRYAN FURY", image: "10.jpg", kalokohan: "Cyborg na di mamatay-matay. Lahat tinatawanan ng 'HAHAHA' bago sumuntok. Ang hilig manira ng drone." },
+        { name: "ARMOR KING", image: "11.jpg", kalokohan: "Si King pero mas metal. Naka-armor para protektahan ang pride. Puro shining wizard, brutal." },
+        { name: "JULIA CHANG", image: "12.jpg", kalokohan: "Environmental scientist na mahilig sa puno. May fighting style na parang sayaw. Gusto niyang iligtas ang mundo." },
+        { name: "LEI WULONG", image: "13.jpg", kalokohan: "Inspector na lasing lagi. Animal style + tipsy boxing. Jackie Chan feels, nakakalito kalabanin." }
+    ];
+
+    let characters = [];
+    let currentSelectedFighter = null;
+    let p1Selection = null;
+    let p2Selection = null;
+
+    // DOM
+    const rosterContainer = document.getElementById('characterRoster');
+    const p1Img = document.getElementById('p1Img');
+    const p1Name = document.getElementById('p1Name');
+    const p1Desc = document.getElementById('p1Desc');
+    const p2Img = document.getElementById('p2Img');
+    const p2Name = document.getElementById('p2Name');
+    const p2Desc = document.getElementById('p2Desc');
+    const randomBtn = document.getElementById('randomBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    
+    const modal = document.getElementById('imageModal');
+    const modalImage = document.getElementById('modalImage');
+    const modalName = document.getElementById('modalName');
+    const modalDesc = document.getElementById('modalDesc');
+    const closeModalSpan = document.querySelector('.close-modal');
+    const assignToP1Btn = document.getElementById('assignToPlayer1Btn');
+    const assignToP2Btn = document.getElementById('assignToPlayer2Btn');
+
+    // show modal Tekken style
+    function showCharacterModal(fighter) {
+        currentSelectedFighter = fighter;
+        modalImage.src = fighter.imageUrl;
+        modalImage.alt = fighter.name;
+        modalName.innerText = fighter.name;
+        modalDesc.innerText = `💬 "${fighter.kalokohan}"`;
+        modal.style.display = "flex";
+    }
+
+    function closeModal() {
+        modal.style.display = "none";
+        currentSelectedFighter = null;
+    }
+
+    function assignToPlayer1() {
+        if (!currentSelectedFighter) return;
+        p1Selection = { ...currentSelectedFighter };
+        updatePlayerUI('player1', currentSelectedFighter);
+        showToast(`⚡ ${currentSelectedFighter.name} ASSIGNED TO PLAYER 1 ⚡`);
+        closeModal();
+        updateHighlightBorders();
+    }
+    
+    function assignToPlayer2() {
+        if (!currentSelectedFighter) return;
+        p2Selection = { ...currentSelectedFighter };
+        updatePlayerUI('player2', currentSelectedFighter);
+        showToast(`🔥 ${currentSelectedFighter.name} ASSIGNED TO PLAYER 2 🔥`);
+        closeModal();
+        updateHighlightBorders();
+    }
+
+    function updatePlayerUI(player, fighterData) {
+        if (player === 'player1') {
+            p1Img.src = fighterData.imageUrl;
+            p1Img.alt = fighterData.name;
+            p1Img.onerror = () => { p1Img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%2322222a'/%3E%3Ctext x='50%25' y='55%25' fill='%23ffaa55' font-size='12' text-anchor='middle'%3EERROR%3C/text%3E%3C/svg%3E"; };
+            p1Name.innerText = fighterData.name;
+            p1Desc.innerText = `"${fighterData.kalokohan.substring(0, 65)}"`;
+        } else {
+            p2Img.src = fighterData.imageUrl;
+            p2Img.alt = fighterData.name;
+            p2Img.onerror = () => { p2Img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%2322222a'/%3E%3Ctext x='50%25' y='55%25' fill='%23ffaa55' font-size='12' text-anchor='middle'%3EERROR%3C/text%3E%3C/svg%3E"; };
+            p2Name.innerText = fighterData.name;
+            p2Desc.innerText = `"${fighterData.kalokohan.substring(0, 65)}"`;
+        }
+    }
+    
+    function updateHighlightBorders() {
+        const p1card = document.getElementById('player1Card');
+        const p2card = document.getElementById('player2Card');
+        p1card.style.border = p1Selection ? "3px solid #eaaa30" : "2px solid #cb7b2a";
+        p2card.style.border = p2Selection ? "3px solid #eaaa30" : "2px solid #cb7b2a";
+    }
+
+    function showToast(msg) {
+        let toast = document.createElement('div');
+        toast.innerText = msg;
+        toast.style.position = 'fixed';
+        toast.style.bottom = '15%';
+        toast.style.left = '50%';
+        toast.style.transform = 'translateX(-50%)';
+        toast.style.backgroundColor = '#000000bb';
+        toast.style.color = '#ffcd7e';
+        toast.style.padding = '8px 24px';
+        toast.style.borderRadius = '50px';
+        toast.style.fontWeight = 'bold';
+        toast.style.zIndex = '10001';
+        toast.style.border = '2px solid #f5a623';
+        toast.style.fontFamily = 'monospace';
+        toast.style.backdropFilter = 'blur(12px)';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 1800);
+    }
+
+    function initCharacters() {
+        characters = FIGHTERS.map((f, idx) => ({
+            id: idx,
+            name: f.name,
+            imageUrl: f.image,
+            kalokohan: f.kalokohan
+        }));
+    }
+
+    function renderRoster() {
+        rosterContainer.innerHTML = '';
+        characters.forEach(fighter => {
+            const card = document.createElement('div');
+            card.className = 'fighter-card';
+            const portraitDiv = document.createElement('div');
+            portraitDiv.className = 'portrait';
+            const imgElem = document.createElement('img');
+            imgElem.className = 'fighter-img';
+            imgElem.src = fighter.imageUrl;
+            imgElem.onerror = () => { imgElem.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23322c3a'/%3E%3Ctext x='50%25' y='55%25' fill='%23ffaa44' font-size='12' text-anchor='middle'%3E?%3C/text%3E%3C/svg%3E"; };
+            portraitDiv.appendChild(imgElem);
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'fighter-info';
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'fighter-name';
+            nameDiv.innerText = fighter.name;
+            const jokeDiv = document.createElement('div');
+            jokeDiv.className = 'kalokohan-text';
+            jokeDiv.innerText = `💬 ${fighter.kalokohan.substring(0, 62)}...`;
+            infoDiv.appendChild(nameDiv);
+            infoDiv.appendChild(jokeDiv);
+            card.appendChild(portraitDiv);
+            card.appendChild(infoDiv);
+            card.addEventListener('click', () => showCharacterModal(fighter));
+            rosterContainer.appendChild(card);
+        });
+    }
+
+    function randomAssign() {
+        if (characters.length === 0) return;
+        const rand1 = characters[Math.floor(Math.random() * characters.length)];
+        let rand2 = characters[Math.floor(Math.random() * characters.length)];
+        p1Selection = { ...rand1 };
+        p2Selection = { ...rand2 };
+        updatePlayerUI('player1', rand1);
+        updatePlayerUI('player2', rand2);
+        showToast(`🎮 RANDOM: P1: ${rand1.name} vs P2: ${rand2.name}`);
+        updateHighlightBorders();
+    }
+    
+    function resetBattle() {
+        p1Selection = null;
+        p2Selection = null;
+        p1Img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%2320202a'/%3E%3Ctext x='50%25' y='55%25' fill='%23ffb347' font-size='14' text-anchor='middle'%3E?%3C/text%3E%3C/svg%3E";
+        p2Img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%2320202a'/%3E%3Ctext x='50%25' y='55%25' fill='%23ffb347' font-size='14' text-anchor='middle'%3E?%3C/text%3E%3C/svg%3E";
+        p1Name.innerText = "NO FIGHTER";
+        p2Name.innerText = "NO FIGHTER";
+        p1Desc.innerText = "SELECT FROM ROSTER";
+        p2Desc.innerText = "SELECT FROM ROSTER";
+        updateHighlightBorders();
+        showToast("RESET: All slots cleared! Choose a fighter.");
+    }
+
+    function setupModalEvents() {
+        closeModalSpan.onclick = closeModal;
+        window.onclick = (e) => { if (e.target === modal) closeModal(); };
+        document.addEventListener('keydown', (e) => { if (e.key === "Escape" && modal.style.display === "flex") closeModal(); });
+        assignToP1Btn.onclick = assignToPlayer1;
+        assignToP2Btn.onclick = assignToPlayer2;
+    }
+    
+    randomBtn?.addEventListener('click', randomAssign);
+    resetBtn?.addEventListener('click', resetBattle);
+    const headerTitle = document.querySelector('h1');
+    if(headerTitle) headerTitle.addEventListener('dblclick', resetBattle);
+    
+    initCharacters();
+    renderRoster();
+    setupModalEvents();
+    updateHighlightBorders();
+    console.log("TEKKEN 7 THEME ACTIVE — 13 Slots: 1.jpg to 13.jpg. PVP select via modal assign.");
+</script>
+</body>
+</html>
